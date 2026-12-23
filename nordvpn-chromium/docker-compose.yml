@@ -1,0 +1,43 @@
+services:
+  # 1. The VPN Gateway (Configured for NordVPN)
+  nordvpn:
+    image: qmcgaw/gluetun:v3
+    container_name: nord_vpn
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=nordvpn # Changed to NordVPN
+#      - VPN_TYPE=openvpn # added 
+      - OPENVPN_USER=${NORDVPN_USERNAME} # Paste your Manual Service Username
+      - OPENVPN_PASSWORD=${NORDVPN_PASSWORD} # Paste your Manual Service Password
+#      - OPENVPN_PROTOCOL=udp #added option udp/tcp
+      - SERVER_COUNTRIES=Colombia #Belgium # Change to your preferred location
+#    volumes:
+#      - ./gluetun:/gluetun # added 
+#    command: update -providers nordvpn
+    ports:
+      - 3020:3000 # HTTP access
+      - 3021:3001 # HTTPS access
+    restart: unless-stopped
+
+  # 2. Your Chromium Container (Unchanged except pointing to nord_vpn)
+  isolated_browser: # navegador_aislado:
+    image: lscr.io/linuxserver/chromium:latest
+    container_name: colombian_browser
+    network_mode: "service:nordvpn" # Connects directly to the service named 'vpn' above
+    depends_on:
+      - nordvpn
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - CHROME_CLI=https://google.com
+    volumes:
+      - ./config:/config
+      - ./downloads:/downloads
+    shm_size: "2gb"
+    restart: unless-stopped
