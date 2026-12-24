@@ -23,10 +23,10 @@ services:
     restart: unless-stopped
 
   # 2. Your Chromium Container (Unchanged except pointing to nord_vpn)
-  isolated_browser: # navegador_aislado:
+  isolated_browser: 
     image: lscr.io/linuxserver/chromium:latest
     container_name: colombian_browser
-    network_mode: "service:nordvpn" # Connects directly to the service named 'vpn' above
+    network_mode: "service:nordvpn" # Connects directly to the service above
     depends_on:
       - nordvpn
     security_opt:
@@ -37,7 +37,7 @@ services:
       - TZ=Etc/UTC
       - CHROME_CLI=https://google.com
     volumes:
-      - ./config:/config
-      - ./downloads:/downloads
+      - ${CONFIG_PATH}:/config
+      - ${CONFIG_PATH}/Downloads:/downloads
     shm_size: "2gb"
     restart: unless-stopped
