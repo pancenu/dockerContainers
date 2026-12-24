@@ -16,7 +16,7 @@ Some times uses a yml file for the same image, but different (in this case model
 docker compose -f [yml file path] up 
 ```
 
-## nord-vpn
+## nordvpn-chromium
 isolated browser with vpn
 allow use local services in host
 and use this isolated browser for 

@@ -27,8 +27,7 @@ services:
       - "8000:8000"
 
     volumes:
-#      - /media/shared/docker/ovms-llm/ovms-models:/models:rw
-      - /media/shared/models:/models:rw
+#      - ${MODELS_PATH}:/models:rw
 
     devices:
       - /dev/dri:/dev/dri

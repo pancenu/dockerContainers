@@ -10,7 +10,7 @@ services:
 
     # Carpeta local donde se descargan y persisten los modelos
     volumes:
-      - ~/ovms-models:/models:rw
+      - ${MODELS_PATH}:/models:rw
 
     # Pasa la iGPU Intel Iris Xe al contenedor
     devices:
