@@ -1,0 +1,10 @@
+{
+  "_comment": "Path: ~/.continue/config.json , Continue settings (VS code addin) for local OVMS  Qwen2.5-7B iGPU Intel Iris Xe. Endpoint: localhost:8000/v3",
+  "models": [{
+    "title": "Qwen2.5-7B Local",
+    "provider": "openai",
+    "model": "OpenVINO/Qwen2.5-7B-Instruct-int4-ov",
+    "apiBase": "http://localhost:8000/v3",
+    "apiKey": "local"
+  }]
+}

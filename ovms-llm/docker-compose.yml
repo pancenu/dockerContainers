@@ -1,0 +1,62 @@
+# =============================================================================
+# OVMS - OpenVINO Model Server con iGPU Intel Iris Xe
+# =============================================================================
+# Edit .env in the same folder:
+#
+#   MODEL_ID=OpenVINO/Qwen2.5-7B-Instruct-int4-ov
+#
+# Available models:
+#   OpenVINO/Qwen2.5-7B-Instruct-int4-ov      (~5 GB) recommended
+#   OpenVINO/Qwen2.5-3B-Instruct-int4-ov      (~2 GB) lightest
+#   OpenVINO/gemma-3-4b-it-int4-ov            (~3 GB) Gemma family
+#   OpenVINO/mistral-7b-instruct-v0.2-int4-ov (~4 GB)
+#   OpenVINO/Phi-3.5-mini-instruct-int4-ov    (~2 GB) very fast
+#   OpenVINO/Qwen3-8B-int4                    (~5 GB) 
+#
+# After change model execute:
+#   docker compose down && docker compose up -d
+# =============================================================================
+
+services:
+  ovms-llm:
+    image: openvino/model_server:latest-gpu
+    container_name: ovms-llm
+    restart: unless-stopped
+#    network_mode: host
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - /media/shared/llm/ovms-models:/models:rw
+
+    devices:
+      - /dev/dri:/dev/dri
+
+    group_add:
+      - "992"  # Review with: stat -c "%g" /dev/dri/render* | head -n 1
+
+    environment:
+      - GIT_SERVER_TIMEOUT_MS=4000
+
+    command: >
+      --source_model ${MODEL_ID}
+      --model_repository_path /models
+      --task text_generation
+      --rest_port 8000
+      --target_device GPU
+      --cache_size 4
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+#    network_mode: host
+    ports:
+      - "3000:8080"
+    environment:
+      - OPENAI_API_BASE_URL=http://ovms-llm:8000/v3
+      - OPENAI_API_KEY=openai-api-key
+    volumes:
+      - ~/open-webui:/app/backend/data
+    depends_on:
+      - ovms-llm

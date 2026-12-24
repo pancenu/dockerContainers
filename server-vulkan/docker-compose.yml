@@ -1,0 +1,17 @@
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    ports:
+      - "8090:8080"
+    volumes:
+      - /media/shared/llm/models:/models
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "992"          # host "render" GID
+    command: >
+      -m /models/${MODEL_ID}
+      --host 0.0.0.0 --port 8080      
+      -ngl 99
+      -c 32768
+      --jinja

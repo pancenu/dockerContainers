@@ -1,0 +1,28 @@
+services:
+  openvino_env:
+    image: openvino/ubuntu24_runtime:2025.4.1
+    container_name: openvino_lts_container
+    # Mantiene el contenedor vivo esperando tus comandos
+    tty: true
+    stdin_open: true
+    network_mode: host
+    # Comparte las tarjetas gráficas e integradas de tu Debian 13
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/dri/renderD128:/dev/dri/renderD128
+#    environment:
+#      - OLLAMA_HOST=0.0.0.0
+#      - OLLAMA_MODELS=/models
+#      - OLLAMA_NUM_PARALLEL=2
+#      - OLLAMA_MAX_LOADED_MODELS=2
+#      - no_proxy=localhost,127.0.0.1
+    shm_size: '16g'
+    deploy:
+      resources:
+        limits:
+          memory: 32G
+    restart: unless-stopped
+    # Sincroniza tu carpeta actual con el contenedor
+    volumes:
+      - /media/shared/docker/openvino/workspace:/workspace
+    working_dir: /workspace
